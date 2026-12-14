@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Abdlrahman Elghali 6.2A/Abdlrahman Elghali 6.2A.csproj" />
+  <Project Path="DataAccess/DataAccess.csproj" />
+  <Project Path="Domain/Domain.csproj" />
+</Solution>

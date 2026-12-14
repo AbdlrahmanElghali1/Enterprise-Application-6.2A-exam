@@ -1,0 +1,155 @@
+﻿@model Domain.Event
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container mt-4">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Back to Catalogue</a>
+    </div>
+
+    @if (TempData["DocumentUrl"] != null)
+    {
+        <div class="alert alert-success d-flex justify-content-between align-items-center">
+            <div>
+                <strong>Document Published to Server!</strong> Your PDF has been saved and is ready to view or download.
+            </div>
+            <a href="@TempData["DocumentUrl"]" target="_blank" class="btn btn-success btn-sm">
+                Open / Download PDF (@TempData["DocumentName"])
+            </a>
+        </div>
+    }
+
+    <div class="row g-4">
+        
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">@Model.Title</h4>
+                    <span class="badge bg-primary">@Model.Category</span>
+                </div>
+                <div class="card-body">
+                    <p class="lead">@Model.Description</p>
+                    <hr />
+                    <div class="row">
+                        <div class="col-sm-6 mb-2"><strong>Date &amp; Time:</strong> @Model.Date.ToString("dd MMMM yyyy, HH:mm")</div>
+                        <div class="col-sm-6 mb-2"><strong>Venue:</strong> @Model.Venue</div>
+                        <div class="col-sm-6 mb-2"><strong>Organiser:</strong> @Model.Organiser</div>
+                        <div class="col-sm-6 mb-2"><strong>Ticket Price:</strong> €@Model.TicketPrice.ToString("F2")</div>
+                        <div class="col-sm-6 mb-2"><strong>Capacity:</strong> @Model.Capacity attendees</div>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Event Sessions (@Model.Sessions.Count)</h5>
+                    <a asp-action="AddSession" asp-route-eventId="@Model.Id" class="btn btn-success btn-sm">+ Add Session</a>
+                </div>
+                <div class="card-body p-0">
+                    @if (!Model.Sessions.Any())
+                    {
+                        <p class="p-3 text-muted mb-0">No sessions scheduled yet. Click <strong>+ Add Session</strong> to build the programme timetable.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-striped mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Session Title</th>
+                                    <th>Speaker</th>
+                                    <th>Room</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var session in Model.Sessions.OrderBy(s => s.StartTime))
+                                {
+                                    <tr>
+                                        <td>@session.StartTime.ToString("HH:mm") - @session.EndTime.ToString("HH:mm")</td>
+                                        <td>@session.Title</td>
+                                        <td>@session.Speaker</td>
+                                        <td>@session.Room</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Generate Promotional PDF</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="GenerateDocument" method="post">
+                        <input type="hidden" name="eventId" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label for="documentType" class="form-label fw-bold">1. Select Document Type</label>
+                            <select id="documentType" name="documentType" class="form-select" onchange="toggleLayoutSelector()">
+                                <option value="poster">Event Poster (PDF)</option>
+                                <option value="programme">Event Programme (PDF)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="layoutGroup">
+                            <label for="layout" class="form-label fw-bold">2. Choose Poster Style</label>
+                            <select id="layout" name="layout" class="form-select">
+                                <option value="professional">Professional (Formal &amp; Centred)</option>
+                                <option value="minimal">Minimal (Clean &amp; Left-Aligned)</option>
+                                <option value="conference">Conference (Bold Banner Header)</option>
+                            </select>
+                            <div class="form-text">Applies when generating an Event Poster.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Generate PDF Document
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+           
+            @{
+                var hostedDocs = ViewBag.HostedDocuments as List<string> ?? new List<string>();
+            }
+            @if (hostedDocs.Any())
+            {
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="mb-0">Published Documents (Hosted)</h6>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var docName in hostedDocs)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="text-truncate me-2" title="@docName">@docName</span>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="/documents/@docName" target="_blank" class="btn btn-outline-primary">View</a>
+                                    <a href="/documents/@docName" download="@docName" class="btn btn-outline-success">Download</a>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleLayoutSelector() {
+            const docType = document.getElementById("documentType").value;
+            const layoutGroup = document.getElementById("layoutGroup");
+            layoutGroup.style.display = (docType === "poster") ? "block" : "none";
+        }
+    </script>
+}

@@ -1,0 +1,53 @@
+﻿@model IEnumerable<Domain.Event>
+
+@{
+    ViewData["Title"] = "Event Catalogue";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">EventFlow Catalogue</h1>
+            <p class="text-muted mb-0">Browse upcoming conferences, seminars, and workshops</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">+ Create New Event</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No events have been created yet. Click <strong>Create New Event</strong> to add your first event.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between">
+                            <span class="badge bg-primary">@item.Category</span>
+                            <span>€@item.TicketPrice.ToString("F2")</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Title</h5>
+                            <p class="card-text text-muted small">
+                                <strong>Date:</strong> @item.Date.ToString("dd MMM yyyy, HH:mm")<br />
+                                <strong>Venue:</strong> @item.Venue<br />
+                                <strong>Organiser:</strong> @item.Organiser
+                            </p>
+                            <p class="card-text">@item.Description</p>
+                        </div>
+                        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                            <small class="text-muted">@item.Sessions.Count session(s)</small>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+                                Manage &amp; Generate PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

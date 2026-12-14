@@ -1,0 +1,58 @@
+﻿@model Domain.Session
+
+@{
+    ViewData["Title"] = "Add Session";
+}
+
+<div class="container mt-4" style="max-width: 650px;">
+    <h2 class="mb-1">Add Session</h2>
+    <p class="text-muted">Event: <strong>@ViewBag.EventTitle</strong></p>
+    <hr />
+
+    <form asp-action="AddSession" method="post">
+        <input type="hidden" asp-for="EventId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Session Title</label>
+            <input asp-for="Title" class="form-control" placeholder="e.g., Clean Architecture in .NET 10" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Speaker" class="form-label"></label>
+            <input asp-for="Speaker" class="form-control" placeholder="e.g., Dr. Elena Borg" />
+            <span asp-validation-for="Speaker" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="StartTime" class="form-label">Start Time</label>
+                <input asp-for="StartTime" type="datetime-local" class="form-control" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="EndTime" class="form-label">End Time</label>
+                <input asp-for="EndTime" type="datetime-local" class="form-control" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Room" class="form-label"></label>
+            <input asp-for="Room" class="form-control" placeholder="e.g., Hall B" />
+            <span asp-validation-for="Room" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Add Session</button>
+            <a asp-action="Details" asp-route-id="@Model.EventId" class="btn btn-secondary">Back to Event</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
